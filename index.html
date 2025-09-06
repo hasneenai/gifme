@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>منصة Gaven</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="icon" href="https://www2.0zz0.com/2025/09/04/08/622880473.jpg" type="image/jpeg">
+
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      background: linear-gradient(-45deg, #6a11cb, #2575fc, #8a2be2, #4b0082);
+      background-size: 400% 400%;
+      animation: gradientBG 15s ease infinite;
+      color: #fff;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      padding: 20px;
+      overflow-x: hidden;
+    }
+    
+    @keyframes gradientBG {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+    
+    /* نافذة الاشتراك الإجباري */
+    #subscriptionModal {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.9);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      z-index: 1000;
+      backdrop-filter: blur(10px);
+    }
+    
+    .modal-content {
+      background: rgba(74, 0, 124, 0.8);
+      padding: 30px;
+      border-radius: 15px;
+      text-align: center;
+      box-shadow: 0 15px 35px rgba(0, 0, 0, 0.5);
+      width: 90%;
+      max-width: 500px;
+      animation: fadeIn 0.5s ease;
+      border: 2px solid #d8bfd8;
+      position: relative;
+      overflow: hidden;
+    }
+    
+    .modal-content::before {
+      content: '';
+      position: absolute;
+      top: -50%;
+      left: -50%;
+      width: 200%;
+      height: 200%;
+      background: linear-gradient(
+        to bottom right,
+        rgba(255,255,255,0.1),
+        rgba(255,255,255,0.05),
+        transparent
+      );
+      transform: rotate(30deg);
+      z-index: -1;
+      animation: shine 3s infinite;
+    }
+    
+    @keyframes shine {
+      0% { transform: translateX(-100%) translateY(-100%) rotate(30deg); }
+      100% { transform: translateX(100%) translateY(100%) rotate(30deg); }
+    }
+    
+    .close-btn {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      font-size: 1.5em;
+      color: #d8bfd8;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+    
+    .close-btn:hover {
+      color: #e6e6fa;
+      transform: rotate(90deg);
+    }
+    
+    .channel-logo {
+      width: 100px;
+      height: 100px;
+      margin: 0 auto 15px;
+      border-radius: 50%;
+      background: #fff;
+      padding: 5px;
+      box-shadow: 0 0 20px rgba(218, 112, 214, 0.7);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      border: 2px solid #da70d6;
+      animation: pulse 2s infinite;
+    }
+    
+    .channel-logo img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 50%;
+    }
+    
+    .modal-title {
+      font-size: 1.8em;
+      margin-bottom: 15px;
+      color: #e6e6fa;
+      text-shadow: 0 4px 8px rgba(0, 0, 0, 0.5);
+    }
+    
+    .modal-message {
+      font-size: 1.1em;
+      margin-bottom: 25px;
+      line-height: 1.6;
+      color: #e0e0e0;
+    }
+    
+    .modal-btn {
+      padding: 12px 30px;
+      border: none;
+      border-radius: 50px;
+      background: linear-gradient(to right, #8a2be2, #9370db);
+      color: #fff;
+      font-size: 1.1em;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s;
+      box-shadow: 0 5px 15px rgba(138, 43, 226, 0.4);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      text-decoration: none;
+      margin-bottom: 15px;
+    }
+    
+    .modal-btn:hover {
+      background: linear-gradient(to right, #9370db, #8a2be2);
+      transform: translateY(-3px);
+      box-shadow: 0 8px 20px rgba(138, 43, 226, 0.6);
+    }
+    
+    .modal-btn i {
+      margin-left: 8px;
+    }
+    
+    .verified-note {
+      font-size: 0.9em;
+      color: #d8bfd8;
+      margin-top: 10px;
+    }
+    
+    .container {
+      background: rgba(75, 0, 130, 0.8);
+      padding: 30px;
+      border-radius: 15px;
+      text-align: center;
+      box-shadow: 0 15px 35px rgba(0, 0, 0, 0.5);
+      width: 90%;
+      max-width: 600px;
+      animation: fadeIn 1s ease;
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(218, 112, 214, 0.3);
+      display: none; /* سيتم إظهاره بعد الاشتراك */
+      position: relative;
+      overflow: hidden;
+    }
+    
+    .container::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+      background: linear-gradient(to right, #6a11cb, #2575fc, #8a2be2, #4b0082);
+      background-size: 400% 400%;
+      animation: gradientBG 15s ease infinite;
+    }
+    
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(-20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    
+    .logo {
+      width: 120px;
+      height: 120px;
+      margin: 0 auto 15px;
+      border-radius: 50%;
+      background: #fff;
+      padding: 5px;
+      box-shadow: 0 0 20px rgba(218, 112, 214, 0.7);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      border: 3px solid #da70d6;
+      animation: pulse 2s infinite;
+    }
+    
+    @keyframes pulse {
+      0% { box-shadow: 0 0 10px rgba(218, 112, 214, 0.7); }
+      50% { box-shadow: 0 0 25px rgba(218, 112, 214, 0.9); }
+      100% { box-shadow: 0 0 10px rgba(218, 112, 214, 0.7); }
+    }
+    
+    .logo img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 50%;
+    }
+    
+    h1 {
+      font-size: 2.5em;
+      margin-bottom: 10px;
+      color: #e6e6fa;
+      text-shadow: 0 4px 8px rgba(0, 0, 0, 0.5);
+      font-weight: 700;
+    }
+    
+    .verse {
+      font-size: 1.4em;
+      margin: 20px 0;
+      color: #d8bfd8;
+      font-weight: 500;
+      line-height: 1.6;
+      text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+    }
+    
+    .tagline {
+      font-size: 1.1em;
+      margin-bottom: 25px;
+      color: #e0e0e0;
+      font-weight: 300;
+    }
+    
+    .input-group {
+      position: relative;
+      margin-bottom: 20px;
+    }
+    
+    input[type="text"] {
+      padding: 15px 20px;
+      width: 100%;
+      border: 2px solid #da70d6;
+      border-radius: 50px;
+      margin-bottom: 15px;
+      font-size: 1em;
+      background-color: rgba(255, 255, 255, 0.1);
+      color: #fff;
+      outline: none;
+      transition: all 0.3s;
+      padding-right: 50px;
+    }
+    
+    input[type="text"]:focus {
+      border-color: #9370db;
+      background-color: rgba(255, 255, 255, 0.15);
+      box-shadow: 0 0 15px rgba(147, 112, 219, 0.5);
+    }
+    
+    input[type="text"]::placeholder {
+      color: #d8bfd8;
+    }
+    
+    .input-icon {
+      position: absolute;
+      right: 20px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: #da70d6;
+      font-size: 1.2em;
+    }
+    
+    button {
+      padding: 15px 30px;
+      border: none;
+      border-radius: 50px;
+      background: linear-gradient(to right, #8a2be2, #9370db);
+      color: #fff;
+      font-size: 1.1em;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s;
+      box-shadow: 0 5px 15px rgba(138, 43, 226, 0.4);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto;
+      width: 80%;
+    }
+    
+    button:hover {
+      background: linear-gradient(to right, #9370db, #8a2be2);
+      transform: translateY(-3px);
+      box-shadow: 0 8px 20px rgba(138, 43, 226, 0.6);
+    }
+    
+    button:active {
+      transform: translateY(0);
+    }
+    
+    .play-icon {
+      margin-left: 8px;
+    }
+    
+    #videoContainer {
+      display: none;
+      margin-top: 25px;
+      border-radius: 10px;
+      overflow: hidden;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+      transition: all 0.5s ease;
+    }
+    
+    iframe {
+      width: 100%;
+      height: 320px;
+      border: none;
+      border-radius: 10px;
+    }
+    
+    .footer {
+      margin-top: 30px;
+      padding-top: 20px;
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    
+    .footer p {
+      margin-bottom: 10px;
+      color: #d3d3d3;
+      font-size: 0.95em;
+    }
+    
+    .footer a {
+      color: #d8bfd8;
+      text-decoration: none;
+      transition: all 0.3s;
+      display: inline-block;
+      margin: 0 5px;
+    }
+    
+    .footer a:hover {
+      color: #e6e6fa;
+      transform: translateY(-2px);
+    }
+    
+    .social-icons {
+      display: flex;
+      justify-content: center;
+      gap: 15px;
+      margin-top: 15px;
+    }
+    
+    .social-icons a {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 40px;
+      height: 40px;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 50%;
+      transition: all 0.3s;
+    }
+    
+    .social-icons a:hover {
+      background: rgba(218, 112, 214, 0.3);
+      transform: translateY(-3px);
+    }
+    
+    .instagram-link {
+      display: inline-flex;
+      align-items: center;
+      margin-top: 10px;
+      color: #d8bfd8;
+      text-decoration: none;
+      transition: all 0.3s;
+    }
+    
+    .instagram-link:hover {
+      color: #e6e6fa;
+    }
+    
+    .instagram-link i {
+      margin-left: 5px;
+    }
+    
+    @media (max-width: 768px) {
+      .container, .modal-content {
+        padding: 20px;
+      }
+      
+      h1, .modal-title {
+        font-size: 2em;
+      }
+      
+      .verse {
+        font-size: 1.2em;
+      }
+      
+      button {
+        width: 100%;
+      }
+      
+      .channel-logo {
+        width: 80px;
+        height: 80px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- نافذة الاشتراك الإجباري -->
+  <div id="subscriptionModal">
+    <div class="modal-content">
+      <div class="close-btn" onclick="closeModal()">
+        <i class="fas fa-times"></i>
+      </div>
+      
+      <div class="channel-logo">
+        <img src="https://www2.0zz0.com/2025/09/06/17/800850188.jpg" alt="قناة التليجرام">
+      </div>
+      
+      <h2 class="modal-title">اشترك في قناتنا أولاً</h2>
+      <p class="modal-message">"احصل على تجربة تعليمية متكاملة عبر منصتنا. يُرجى الاشتراك في قناة التليجرام للحصول على اخر التحديثات</p>
+      
+      <a href="https://t.me/allawi10_l" target="_blank" class="modal-btn">
+        <span>الدخول إلى القناة</span>
+        <i class="fab fa-telegram"></i>
+      </a>
+      
+      <p class="verified-note">بعد الاشتراك، اضغط على زر "لقد اشتركت" أدناه</p>
+      
+      <button onclick="verifySubscription()" style="background: linear-gradient(to right, #6a11cb, #2575fc); margin-top: 10px;">
+        <span>لقد اشتركت في القناة</span>
+        <i class="fas fa-check"></i>
+      </button>
+    </div>
+  </div>
+
+  <!-- المحتوى الأصلي للموقع (مخفي في البداية) -->
+  <div class="container" id="mainContent">
+    <div class="logo">
+      <img src="https://www2.0zz0.com/2025/09/06/17/800850188.jpg" alt="منصة Gaven">
+    </div>
+    
+    <h1>منصة Gaven</h1>
+    
+    <div class="verse">
+      ﴿ وَلَسَوْفَ يُعْطِيكَ رَبُّكَ فَتَرْضَىٰ ﴾
+    </div>
+    
+    <p class="tagline">احصل على تجربة تعليمية متكاملة عبر منصتنا. يُرجى الاشتراك في قناة التليجرام للحصول على اخر التحديثات</p>
+    
+    <div class="input-group">
+      <input type="text" id="videoCode" placeholder="أدخل كود المحاضرة هنا">
+      <div class="input-icon">
+        <i class="fas fa-key"></i>
+      </div>
+    </div>
+    
+    <button onclick="playVideo()">
+      <span>تشغيل المحاضرة</span>
+      <i class="fas fa-play play-icon"></i>
+    </button>
+    
+    <div id="videoContainer">
+      <iframe id="videoFrame" allow="autoplay; fullscreen" allowfullscreen></iframe>
+    </div>
+    
+    <div class="footer">
+      <p>قناه الكودات : <a href="https://t.me/allawi10_l" target="_blank">@allawi10_l</a></p>
+      
+      
+      <div class="social-icons">
+        <a href="https://t.me/allawi10_l" target="_blank"><i class="fab fa-telegram"></i></a>
+        <a href="https://www.instagram.com/l1pll_?igsh=YWUzaTNjeTE2eDV4&utm_source=qr" target="_blank"><i class="fab fa-instagram"></i></a>
+      </div>
+      
+      <a href="https://www.instagram.com/l1pll_?igsh=YWUzaTNjeTE2eDV4&utm_source=qr" class="instagram-link" target="_blank">
+        تابعنا على الإنستغرام
+        <i class="fab fa-instagram"></i>
+      </a>
+    </div>
+  </div>
+
+  <script>
+    // دالة لإخفاء نافذة الاشتراك بعد التأكد
+    function verifySubscription() {
+      // هنا يمكنك إضافة أي تحقق إضافي إذا لزم الأمر
+      localStorage.setItem('subscribedToChannel', 'true');
+      document.getElementById('subscriptionModal').style.display = 'none';
+      document.getElementById('mainContent').style.display = 'block';
+    }
+    
+    // دالة لإغلاق النافذة (يمكن تخصيصها حسب الحاجة)
+    function closeModal() {
+      // يمكنك جعل النافذة لا تغلق إلا بعد الاشتراك
+      alert('يجب الاشتراك في القناة أولاً لاستخدام الموقع');
+    }
+    
+    // التحقق مما إذا كان المستخدم قد اشترك مسبقاً
+    window.onload = function() {
+      const hasSubscribed = localStorage.getItem('subscribedToChannel');
+      if (hasSubscribed === 'true') {
+        document.getElementById('subscriptionModal').style.display = 'none';
+        document.getElementById('mainContent').style.display = 'block';
+      } else {
+        document.getElementById('subscriptionModal').style.display = 'flex';
+        document.getElementById('mainContent').style.display = 'none';
+      }
+    }
+    
+    // دالة تشغيل الفيديو الأصلية
+    function playVideo() {
+      const videoCode = document.getElementById('videoCode').value.trim();
+      if (videoCode) {
+        const videoUrl = `https://server2.hmyzc824-d08.workers.dev/proxy_iframe?url=${videoCode}`;
+        document.getElementById('videoFrame').src = videoUrl;
+        document.getElementById('videoContainer').style.display = "block";
+        
+        // تمرير إلى الفيديو بعد التحميل
+        setTimeout(() => {
+          document.getElementById('videoContainer').scrollIntoView({ 
+            behavior: 'smooth' 
+          });
+        }, 1000);
+      } else {
+        alert("يرجى إدخال كود المحاضرة أولاً");
+      }
+    }
+    
+    // للسماح بتشغيل الفيديو بالضغط على زر Enter
+    document.getElementById('videoCode').addEventListener('keypress', function(e) {
+      if (e.key === 'Enter') {
+        playVideo();
+      }
+    });
+  </script>
+</body>
+</html>
+
